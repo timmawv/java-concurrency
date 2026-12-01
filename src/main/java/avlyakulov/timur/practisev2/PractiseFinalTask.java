@@ -1,10 +1,7 @@
 package avlyakulov.timur.practisev2;
 
 import avlyakulov.timur.utils.LoggerColor;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.Setter;
-import lombok.SneakyThrows;
+import lombok.*;
 
 import java.util.*;
 import java.util.concurrent.*;
@@ -69,10 +66,22 @@ public class PractiseFinalTask {
         private void dividePlayersToTeams() {
             int playersPlaying = numberPlayers - playersInTeam;
             int[] tempArr = new int[playersPlaying];
-            List<Integer> players = IntStream.rangeClosed(1, playersPlaying)
+            List<Integer> playersId = IntStream.rangeClosed(1, playersPlaying)
                     .mapToObj(i -> getNotRepeatableNumber(i, tempArr))
                     .toList();
-            LoggerColor.printMessageWithColor("Players that are playing %s".formatted(players), LoggerColor.Color.GREEN);
+            LoggerColor.printMessageWithColor("Players that are playing %s".formatted(playersId), LoggerColor.Color.GREEN);
+            List<Team> teams = splitPlayersToTeam(playersId, players);
+            LoggerColor.printMessageWithColor("Players are divided in team %s".formatted(teams), LoggerColor.Color.GREEN);
+        }
+
+        private List<Team> splitPlayersToTeam(List<Integer> playersId, List<Player> players) {
+            List<Team> team = new ArrayList<>();
+            for (int i = 0; i < 4; i += 2) {
+                Player firstPlayer = players.get(playersId.get(i) - 1);
+                Player secondPlayer = players.get(playersId.get(i + 1) - 1);
+                team.add(new Team(i, firstPlayer, secondPlayer));
+            }
+            return team;
         }
 
         private int getNotRepeatableNumber(int currentIndex, int[] tempArr) {
@@ -107,21 +116,22 @@ public class PractiseFinalTask {
     static class Team {
 
         private int idTeam;
-        private List<Player> players;
-        private int maxPlayerInTeam;
-        private boolean isWinner;
-        private Lock lock;
+        private Player firstPlayer;
+        private Player secondPlayer;
 
-        public Team(int idTeam, int maxPlayerInTeam) {
+        public Team(int idTeam, Player firstPlayer, Player secondPlayer) {
             this.idTeam = idTeam;
-            this.players = new ArrayList<>();
-            this.maxPlayerInTeam = maxPlayerInTeam;
-            this.isWinner = true;
-            this.lock = new ReentrantLock();
+            this.firstPlayer = firstPlayer;
+            this.secondPlayer = secondPlayer;
         }
 
-        public String getTeamName() {
-            return "Team " + idTeam;
+        @Override
+        public String toString() {
+            return "Team{" +
+                    "idTeam=" + idTeam +
+                    ", firstPlayerId=" + firstPlayer.getId() +
+                    ", secondPlayerId=" + secondPlayer.getId() +
+                    '}';
         }
     }
 
