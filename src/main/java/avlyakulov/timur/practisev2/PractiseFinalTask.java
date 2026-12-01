@@ -6,10 +6,7 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.SneakyThrows;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Random;
+import java.util.*;
 import java.util.concurrent.*;
 import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantLock;
@@ -72,10 +69,10 @@ public class PractiseFinalTask {
         private void dividePlayersToTeams() {
             int playersPlaying = numberPlayers - playersInTeam;
             int[] tempArr = new int[playersPlaying];
-            List<Integer> list = IntStream.rangeClosed(1, playersPlaying)
+            List<Integer> players = IntStream.rangeClosed(1, playersPlaying)
                     .mapToObj(i -> getNotRepeatableNumber(i, tempArr))
                     .toList();
-            LoggerColor.printMessageWithColor("Players that are playing %s".formatted(list), LoggerColor.Color.GREEN);
+            LoggerColor.printMessageWithColor("Players that are playing %s".formatted(players), LoggerColor.Color.GREEN);
         }
 
         private int getNotRepeatableNumber(int currentIndex, int[] tempArr) {
@@ -84,7 +81,7 @@ public class PractiseFinalTask {
                 tempArr[currentIndex - 1] = randomNumber;
                 return randomNumber;
             }
-            List<Integer> numbers = createList(tempArr);
+            Set<Integer> numbers = createSet(tempArr);
             int randomNumber = getRandomNumber();
             return numbers.contains(randomNumber) ? getNotRepeatableNumber(currentIndex, tempArr) : getNumber(currentIndex, tempArr, randomNumber);
         }
@@ -94,14 +91,14 @@ public class PractiseFinalTask {
             return randomNumber;
         }
 
-        private List<Integer> createList(int[] arr) {
+        private Set<Integer> createSet(int[] arr) {
             return Arrays.stream(arr)
                     .boxed()
-                    .toList(); // в Java 16+; для Java 8–15 используйте .collect(Collectors.toList())
+                    .collect(Collectors.toSet());
         }
 
         private int getRandomNumber() {
-            return ThreadLocalRandom.current().nextInt(1, numberPlayers + 1);
+            return ThreadLocalRandom.current().nextInt(1, numberPlayers + 1); // [1, 6]
         }
     }
 
