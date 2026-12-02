@@ -48,7 +48,9 @@ public class PractiseFinalTask {
         @Override
         public void run() {
             waitAllPlayers();
+            //todo make 3 teams, I need to divide all players
             List<Team> teams = dividePlayersToTeams();
+            //todo Use here semaphore not for Each
             startGame(teams);
         }
 
