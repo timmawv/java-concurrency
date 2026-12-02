@@ -48,7 +48,8 @@ public class PractiseFinalTask {
         @Override
         public void run() {
             waitAllPlayers();
-            dividePlayersToTeams();
+            List<Team> teams = dividePlayersToTeams();
+            startGame(teams);
         }
 
         private List<Player> createPlayers() {
@@ -63,7 +64,26 @@ public class PractiseFinalTask {
             cyclicBarrier.await();
         }
 
-        private void dividePlayersToTeams() {
+        private void startGame(List<Team> teams) {
+            teams.forEach(this::playGame);
+        }
+
+        private void playGame(Team team) {
+            Player firstPlayer = team.getFirstPlayer();
+            Player secondPlayer = team.getSecondPlayer();
+            System.out.println("Game with id %d has started!".formatted(team.getIdTeam()));
+            int winner = PractiseFinalTask.getRandomNumber(1, 2);
+            if (winner == 1) {
+                LoggerColor.printMessageWithColor("Winner first player with id - %d Congratulations".formatted(firstPlayer.getId()), LoggerColor.Color.GREEN);
+                LoggerColor.printMessageWithColor("Second player with id - %d lost".formatted(secondPlayer.getId()), LoggerColor.Color.RED);
+            } else {
+                LoggerColor.printMessageWithColor("Winner second player with id - %d Congratulations".formatted(secondPlayer.getId()), LoggerColor.Color.GREEN);
+                LoggerColor.printMessageWithColor("First player with id - %d lost".formatted(firstPlayer.getId()), LoggerColor.Color.RED);
+            }
+        }
+
+
+        private List<Team> dividePlayersToTeams() {
             int playersPlaying = numberPlayers - playersInTeam;
             int[] tempArr = new int[playersPlaying];
             List<Integer> playersId = IntStream.rangeClosed(1, playersPlaying)
@@ -72,6 +92,7 @@ public class PractiseFinalTask {
             LoggerColor.printMessageWithColor("Players that are playing %s".formatted(playersId), LoggerColor.Color.GREEN);
             List<Team> teams = splitPlayersToTeam(playersId, players);
             LoggerColor.printMessageWithColor("Players are divided in team %s".formatted(teams), LoggerColor.Color.GREEN);
+            return teams;
         }
 
         private List<Team> splitPlayersToTeam(List<Integer> playersId, List<Player> players) {
@@ -162,5 +183,9 @@ public class PractiseFinalTask {
 
     private static int getRandomNumber() {
         return ThreadLocalRandom.current().nextInt(1, 5);
+    }
+
+    private static int getRandomNumber(int origin, int bound) {
+        return ThreadLocalRandom.current().nextInt(origin, bound + 1);
     }
 }
