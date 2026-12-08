@@ -16,31 +16,42 @@ public class Practise18_Future_Callable {
 
     static class Order {
 
-
         public void createOrder(ExecutorService executorService) {
             System.out.println("Creating order for client");
+            //здесь просто создается задача, мы описываем, что должно быть.
             Callable<Integer> orderCostCallable = calculateOrderCost();
             Callable<Integer> orderDiscountCallable = calculateOrderDiscount();
             Callable<Integer> orderDeliveryCallable = calculateOrderDelivery();
+
+            //это уже непосредственно запуск самой задачи, Future как бы ручка, которую можно дернуть и посмотреть, выполнилась ли задача.
             Future<Integer> orderCostFuture = executorService.submit(orderCostCallable);
             Future<Integer> orderDiscountFuture = executorService.submit(orderDiscountCallable);
             Future<Integer> orderDeliveryFuture = executorService.submit(orderDeliveryCallable);
+
             try {
-                Integer cost = orderCostFuture.get();
-                Integer discount = orderDiscountFuture.get();
+                orderCostFuture.cancel(true);
+                //Тут мы уже проверяем готово ли решение, если да то берем его, если стоит таймаут, то будет исключение
+                Integer cost = orderCostFuture.get(1000, TimeUnit.MILLISECONDS);
+                Integer discount = orderDiscountFuture.get(100, TimeUnit.MILLISECONDS);
                 Integer delivery = orderDeliveryFuture.get();
+
                 System.out.println("Cost: %d".formatted(cost));
                 System.out.println("Discount: %d".formatted(discount));
                 System.out.println("Delivery: %d".formatted(delivery));
                 System.out.println("Final price: %d".formatted(cost - discount + delivery));
-            } catch (ExecutionException | InterruptedException ex) {
-                LoggerColor.printMessageWithColor("Error %s".formatted(ex.getMessage()), LoggerColor.Color.RED);
+                //если не отлавливать CancellationException то мы зависнем.
+            } catch (TimeoutException | CancellationException | InterruptedException | ExecutionException ex) {
+                LoggerColor.printMessageWithColor("Error %s".formatted(ex), LoggerColor.Color.RED);
+                //если не вызвать cancel() то поток будет дальше ждать выполнения его.
+                orderCostFuture.cancel(true);
+                orderDiscountFuture.cancel(true);
+                orderDeliveryFuture.cancel(true);
             }
         }
 
         public static Callable<Integer> calculateOrderCost() {
             Callable<Integer> taskOrderCost = () -> {
-                TimeUnit.SECONDS.sleep(2);
+                TimeUnit.SECONDS.sleep(5);
                 return 250;
             };
             return taskOrderCost;
@@ -48,7 +59,7 @@ public class Practise18_Future_Callable {
 
         public static Callable<Integer> calculateOrderDiscount() {
             Callable<Integer> taskOrderDiscount = () -> {
-                TimeUnit.SECONDS.sleep(1);
+                TimeUnit.SECONDS.sleep(2);
                 return 20;
             };
             return taskOrderDiscount;
