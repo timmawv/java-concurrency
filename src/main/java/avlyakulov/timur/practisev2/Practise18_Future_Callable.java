@@ -16,7 +16,7 @@ public class Practise18_Future_Callable {
 
     static class Order {
 
-        //todo расписать лучше документацию
+        //todo расписать лучше документацию посмотреть также что такое FutureTask
         public void createOrder(ExecutorService executorService) {
             System.out.println("Creating order for client");
             //здесь просто создается задача, мы описываем, что должно быть.
