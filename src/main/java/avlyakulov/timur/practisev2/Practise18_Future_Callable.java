@@ -16,6 +16,7 @@ public class Practise18_Future_Callable {
 
     static class Order {
 
+        //todo расписать лучше документацию
         public void createOrder(ExecutorService executorService) {
             System.out.println("Creating order for client");
             //здесь просто создается задача, мы описываем, что должно быть.
@@ -40,6 +41,8 @@ public class Practise18_Future_Callable {
                 System.out.println("Delivery: %d".formatted(delivery));
                 System.out.println("Final price: %d".formatted(cost - discount + delivery));
                 //если не отлавливать CancellationException то мы зависнем.
+                //TimeoutException не отменяет задачу!
+                //Она продолжает выполняться в ExecutorService. get(timeout) ограничивает только время ожидания результата текущим потоком.
             } catch (TimeoutException | CancellationException | InterruptedException | ExecutionException ex) {
                 LoggerColor.printMessageWithColor("Error %s".formatted(ex), LoggerColor.Color.RED);
                 //если не вызвать cancel() то поток будет дальше ждать выполнения его.
