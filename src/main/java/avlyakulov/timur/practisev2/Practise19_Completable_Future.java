@@ -15,10 +15,35 @@ public class Practise19_Completable_Future {
 
     @SneakyThrows
     public static void main(String[] args) {
-        CompletableFuture<Order> orderAsync = CompletableFuture
-                .supplyAsync(() -> createOrder());
+        CompletableFuture<Integer> priceFuture = CompletableFuture.supplyAsync(() -> getPrice());
+        CompletableFuture<Integer> discountFuture = CompletableFuture.supplyAsync(() -> getDiscount());
+        CompletableFuture<Integer> deliveryCostFuture = CompletableFuture.supplyAsync(() -> getDeliveryCost());
 
-        Order order = orderAsync.get();
+        CompletableFuture<Integer> priceWithDiscountFuture = priceFuture.thenCombine(
+                discountFuture,
+                (price, discount) -> price - discount);
+
+        CompletableFuture<Integer> endPriceFuture = priceWithDiscountFuture.thenCombine(
+                deliveryCostFuture,
+                (priceWithDiscount, deliveryCost) -> priceWithDiscount + deliveryCost);
+
+        CompletableFuture<Order> orderFuture = CompletableFuture.supplyAsync(() -> createOrder());
+
+        CompletableFuture<Order> orderCreatedFuture = orderFuture
+                .thenCombine(
+                        endPriceFuture,
+                        (order, endPrice) -> {
+                            order.setPrice(endPrice);
+                            order.setName(getOrderName());
+                            externalStep();
+                            return order;
+                        })
+                .exceptionally(ex -> {
+                    log.error("It was error received - {}", ex.getMessage());
+                    return new Order();
+                });
+
+        Order order = orderCreatedFuture.get();
         System.out.println(order);
     }
 
@@ -27,27 +52,31 @@ public class Practise19_Completable_Future {
     }
 
     @SneakyThrows
-    private static void setOrderName(Order order) {
+    private static String getOrderName() {
         TimeUnit.SECONDS.sleep(1);
-        order.setName("Iphone");
+        return "Iphone";
     }
 
     @SneakyThrows
-    private static void countPrice(Order order) {
+    private static Integer getPrice() {
         TimeUnit.SECONDS.sleep(2);
-        order.setPrice(1000);
+        return 1000;
     }
 
     @SneakyThrows
-    private static void setDiscount(Order order) {
+    private static Integer getDiscount() {
         TimeUnit.SECONDS.sleep(2);
-        order.setDiscount(100);
+        return 100;
     }
 
     @SneakyThrows
-    private static void setDeliveryCost(Order order) {
+    private static Integer getDeliveryCost() {
         TimeUnit.SECONDS.sleep(2);
-        order.setDeliverCost(50);
+        return 50;
+    }
+
+    private static void externalStep() {
+        throw new RuntimeException("Unexpected Error");
     }
 
     @ToString
@@ -57,12 +86,11 @@ public class Practise19_Completable_Future {
 
         private Integer price;
         private String name;
-        private Integer discount;
-        private Integer deliverCost;
     }
 
 
-    private void exampleCompletable() {
+    //It's just an example
+    private static void exampleCompletable() {
         CompletableFuture<Void> pipeline = CompletableFuture
                 .supplyAsync(() -> "  hello world  ")
                 .thenApply(String::trim)                  // "hello world"
