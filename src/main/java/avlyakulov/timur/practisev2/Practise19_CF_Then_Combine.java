@@ -11,7 +11,7 @@ import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 
 @Slf4j
-public class Practise19_Completable_Future {
+public class Practise19_CF_Then_Combine {
 
     @SneakyThrows
     public static void main(String[] args) {
